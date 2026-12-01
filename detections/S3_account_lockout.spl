@@ -1,0 +1,4 @@
+``` S3 - Account lockouts (event 4740). TargetDomainName holds the caller computer name.
+    MITRE ATT&CK T1110 (impact / availability) ```
+index=wineventlog source="XmlWinEventLog:Security" EventCode=4740
+| table _time host TargetUserName TargetDomainName

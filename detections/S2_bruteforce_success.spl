@@ -1,0 +1,12 @@
+``` S2 - Brute force that worked: failures followed by a successful network logon
+    MITRE ATT&CK T1110 Brute Force + T1078 Valid Accounts
+    Status: verified against live attack (12 failures + success on labuser)
+    Tuning: add  target!="ANONYMOUS LOGON"  to exclude SMB session noise from successes ```
+index=wineventlog source="XmlWinEventLog:Security" (EventCode=4625 OR EventCode=4624)
+| eval logon_type=coalesce(LogonType, Logon_Type)
+| eval src_addr=coalesce(IpAddress, src_ip), target=coalesce(TargetUserName, user)
+| where logon_type=3 AND isnotnull(src_addr) AND src_addr!="-"
+| stats count(eval(EventCode=4625)) as failures count(eval(EventCode=4624)) as successes
+    values(target) as accounts min(_time) as first_seen max(_time) as last_seen by src_addr
+| where failures>=5 AND successes>=1
+| convert ctime(first_seen) ctime(last_seen)

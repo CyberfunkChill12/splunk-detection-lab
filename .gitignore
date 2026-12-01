@@ -1,0 +1,10 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Local notes / secrets — never commit real credentials
+*.local
+.env
+secrets*

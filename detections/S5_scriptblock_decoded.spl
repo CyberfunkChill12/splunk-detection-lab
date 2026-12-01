@@ -1,0 +1,7 @@
+``` S5 - What the encoded command really ran (Script Block Logging, Event ID 4104)
+    Requires PowerShell Script Block Logging enabled on the host
+    Status: authored; exercise with Attack 2 (encoded PowerShell) ```
+index=wineventlog EventCode=4104
+    source="XmlWinEventLog:Microsoft-Windows-PowerShell/Operational"
+| table _time host ScriptBlockText
+| sort - _time

@@ -1,0 +1,12 @@
+``` S1 - SMB brute force: 5+ failed network logons from one source in 5 minutes
+    MITRE ATT&CK T1110 Brute Force / T1110.001 Password Guessing
+    Status: verified against live attack (src 192.168.56.3, 12 failures) ```
+index=wineventlog source="XmlWinEventLog:Security" EventCode=4625
+| eval logon_type=coalesce(LogonType, Logon_Type)
+| eval src_addr=coalesce(IpAddress, src_ip), target=coalesce(TargetUserName, user)
+| where logon_type=3 AND isnotnull(src_addr) AND src_addr!="-"
+| bin _time span=5m
+| stats count as failures dc(target) as accounts_tried values(target) as accounts
+    by _time src_addr
+| where failures>=5
+| sort - failures

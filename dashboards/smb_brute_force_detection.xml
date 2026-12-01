@@ -1,0 +1,81 @@
+<dashboard version="1.1">
+  <label>SMB Brute Force Detection</label>
+  <description>SMB password-guessing detections against local accounts (MITRE ATT&amp;CK T1110).</description>
+  <fieldset submitButton="false">
+    <input type="time" token="tr">
+      <label>Time range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <title>Failed network logons over time (by source)</title>
+      <chart>
+        <search>
+          <query>index=wineventlog source="XmlWinEventLog:Security" EventCode=4625
+| eval logon_type=coalesce(LogonType, Logon_Type), src_addr=coalesce(IpAddress, src_ip)
+| where logon_type=3
+| timechart span=1m count by src_addr</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="charting.chart">line</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Most targeted accounts</title>
+      <chart>
+        <search>
+          <query>index=wineventlog source="XmlWinEventLog:Security" EventCode=4625
+| eval target=coalesce(TargetUserName, user)
+| top limit=10 target</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Brute force - failed logons from one source (S1)</title>
+      <table>
+        <search>
+          <query>index=wineventlog source="XmlWinEventLog:Security" EventCode=4625
+| eval logon_type=coalesce(LogonType, Logon_Type)
+| eval src_addr=coalesce(IpAddress, src_ip), target=coalesce(TargetUserName, user)
+| where logon_type=3 AND isnotnull(src_addr) AND src_addr!="-"
+| bin _time span=5m
+| stats count as failures dc(target) as accounts_tried values(target) as accounts by _time src_addr
+| where failures&gt;=5
+| sort - failures</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Brute force SUCCEEDED - failures then success (S2)</title>
+      <table>
+        <search>
+          <query>index=wineventlog source="XmlWinEventLog:Security" (EventCode=4625 OR EventCode=4624)
+| eval logon_type=coalesce(LogonType, Logon_Type)
+| eval src_addr=coalesce(IpAddress, src_ip), target=coalesce(TargetUserName, user)
+| where logon_type=3 AND isnotnull(src_addr) AND src_addr!="-"
+| stats count(eval(EventCode=4625)) as failures count(eval(EventCode=4624)) as successes values(target) as accounts min(_time) as first_seen max(_time) as last_seen by src_addr
+| where failures&gt;=5 AND successes&gt;=1
+| convert ctime(first_seen) ctime(last_seen)</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</dashboard>
