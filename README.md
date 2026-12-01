@@ -74,6 +74,36 @@ logons only.
 
 ---
 
+## Evidence
+
+**1. Telemetry flowing into Splunk** — Windows Security and PowerShell logs arriving from the forwarder on `wrk-target`:
+
+![Data ingestion](screenshots/01-data-ingestion.png)
+
+**2. The attack** — SMB password guessing from Kali with NetExec: failed logons, then a success:
+
+![Kali SMB brute force](screenshots/02-kali-smb-bruteforce.png)
+
+**3. Detection S1** — 12 failed network logons from a single source (`192.168.56.3`) against `labuser`:
+
+![Detection S1](screenshots/03-detection-s1.png)
+
+**4. Detection S2** — the brute force that succeeded: failures *and* a success from the same source:
+
+![Detection S2](screenshots/04-detection-s2.png)
+
+**5. Scheduled alert** — S2 saved as a cron-scheduled alert that adds to Triggered Alerts:
+
+![S2 scheduled alert](screenshots/05-alert-s2-scheduled.png)
+
+**6. Dashboard** — failed-logon timeline, most-targeted accounts, and the detection tables:
+
+![Dashboard — charts](screenshots/06-dashboard-1.png)
+
+![Dashboard — detection tables](screenshots/06-dashboard-2.png)
+
+---
+
 ## Repo layout
 
 ```

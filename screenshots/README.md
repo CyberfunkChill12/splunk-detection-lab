@@ -1,9 +1,11 @@
-# Screenshots
+# Screenshots — evidence
 
-Add the following evidence screenshots here (they are what make the project credible):
-
-- `01-data-check.png` — `index=wineventlog | stats count by host source sourcetype`
-- `02-detection-s1.png` — S1 Statistics table (failed logons from one source)
-- `03-detection-s2.png` — S2 Statistics table (brute force succeeded)
-- `04-triggered-alert.png` — Activity → Triggered Alerts after re-running the attack
-- `05-dashboard.png` — the SMB Brute Force Detection dashboard (or the exported PDF)
+| File | Shows |
+|---|---|
+| `01-data-ingestion.png` | Windows Security + PowerShell logs arriving in Splunk from `wrk-target` |
+| `02-kali-smb-bruteforce.png` | The SMB password-guessing attack from Kali (NetExec) — failures then success |
+| `03-detection-s1.png` | Detection S1 — failed network logons from one source |
+| `04-detection-s2.png` | Detection S2 — brute force that succeeded (failures + success from one source) |
+| `05-alert-s2-scheduled.png` | S2 saved as a scheduled cron alert |
+| `06-dashboard-1.png` | Dashboard — failed-logon timeline + most-targeted accounts |
+| `06-dashboard-2.png` | Dashboard — S1 / S2 detection tables |
